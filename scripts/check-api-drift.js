@@ -56,10 +56,10 @@ async function main() {
       const report = generateDriftReport(drift, apiEndpoints.length, implementationEndpoints.length);
       fs.writeFileSync('drift-report.md', report);
       
-      console.log('::set-output name=drift_detected::true');
+      setOutput('drift_detected', 'true');
     } else {
       console.log('✅ No API drift detected - SDK is up to date!');
-      console.log('::set-output name=drift_detected::false');
+      setOutput('drift_detected', 'false');
     }
     
   } catch (error) {
@@ -80,8 +80,15 @@ Please check the workflow logs for more details.
 `;
     
     fs.writeFileSync('drift-report.md', errorReport);
-    console.log('::set-output name=drift_detected::true');
+    setOutput('drift_detected', 'true');
     process.exit(1);
+  }
+}
+
+// Sets a GitHub Actions step output; does nothing when run locally.
+function setOutput(name, value) {
+  if (process.env.GITHUB_OUTPUT) {
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
   }
 }
 
